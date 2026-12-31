@@ -27,6 +27,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import io.livekit.android.example.voiceassistant.hardcodedToken
 import io.livekit.android.example.voiceassistant.hardcodedUrl
 import io.livekit.android.example.voiceassistant.homepageAgentEndpoint
@@ -49,6 +51,8 @@ fun ConnectScreen(
     ) {
 
         var isConnecting by remember { mutableStateOf(false) }
+        // This screen can stay composed if the call fails during the transition, so reset on return.
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { isConnecting = false }
 
         val buttonColors = ButtonDefaults.buttonColors(
             containerColor = Blue500,
