@@ -2,6 +2,7 @@ package io.livekit.android.example.voiceassistant.screen
 
 import android.app.Activity
 import android.content.Context.MEDIA_PROJECTION_SERVICE
+import android.content.Intent
 import android.media.projection.MediaProjectionManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -54,6 +55,7 @@ import io.livekit.android.compose.state.rememberLocalMedia
 import io.livekit.android.compose.state.rememberSession
 import io.livekit.android.compose.state.rememberSessionMessages
 import io.livekit.android.compose.ui.VideoTrackView
+import io.livekit.android.example.voiceassistant.VoiceCallService
 import io.livekit.android.example.voiceassistant.rememberCanEnableCamera
 import io.livekit.android.example.voiceassistant.rememberCanEnableMic
 import io.livekit.android.example.voiceassistant.requirePermissions
@@ -110,6 +112,7 @@ fun VoiceAssistant(
     )
 
     val context = LocalContext.current
+    val callService = remember { Intent(context, VoiceCallService::class.java) }
 
     SessionScope(session = session) { session ->
 
@@ -120,12 +123,17 @@ fun VoiceAssistant(
                 return@LaunchedEffect
             }
 
+            context.startService(callService)
             val result = session.start()
 
             // Handle if the session fails to connect.
             if (result.isFailure) {
                 Toast.makeText(context, "Error connecting to the session.", Toast.LENGTH_SHORT).show()
                 onEndCall()
+            } else {
+                // Also covers a remote disconnect while the screen is off.
+                session.waitUntilDisconnected()
+                context.stopService(callService)
             }
         }
 
@@ -133,6 +141,7 @@ fun VoiceAssistant(
         DisposableEffect(Unit) {
             onDispose {
                 session.end()
+                context.stopService(callService)
             }
         }
 

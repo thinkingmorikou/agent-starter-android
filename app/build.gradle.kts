@@ -10,7 +10,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "io.livekit.android.example.voiceassistant"
+        applicationId = "io.livekit.android.orcavoice"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
@@ -20,6 +20,18 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+        buildConfigField("String", "TOKEN_ENDPOINT", "\"${System.getenv("ORCA_TOKEN_ENDPOINT").orEmpty()}\"")
+    }
+
+    // Restored from GitHub Secrets in CI. Never commit this file.
+    val keystore = rootProject.file("keystore.jks")
+    signingConfigs {
+        create("release") {
+            storeFile = keystore
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = "orca-voice"
+            keyPassword = System.getenv("KEYSTORE_PASSWORD")
+        }
     }
 
     buildTypes {
@@ -27,8 +39,7 @@ android {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
 
-            // TODO: Create your own release signing config
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (keystore.exists()) "release" else "debug")
         }
     }
     compileOptions {
@@ -40,6 +51,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.15"

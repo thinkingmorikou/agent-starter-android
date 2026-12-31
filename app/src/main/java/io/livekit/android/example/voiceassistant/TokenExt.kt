@@ -10,4 +10,5 @@ const val hardcodedUrl = ""
 const val hardcodedToken = ""
 
 // Fallback: if other connection details are empty, connect to the homepage agent.
-const val homepageAgentEndpoint = "https://livekit.com/api/homepage-agent/token"
+// Set the ORCA_TOKEN_ENDPOINT environment variable at build time to use another endpoint.
+val homepageAgentEndpoint = BuildConfig.TOKEN_ENDPOINT.ifEmpty { "https://livekit.com/api/homepage-agent/token" }

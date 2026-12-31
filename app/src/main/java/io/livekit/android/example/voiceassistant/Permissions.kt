@@ -1,5 +1,6 @@
 package io.livekit.android.example.voiceassistant
 
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
@@ -21,6 +22,8 @@ fun requirePermissions(microphone: Boolean, camera: Boolean): MultiplePermission
         listOfNotNull(
             if (microphone) android.Manifest.permission.RECORD_AUDIO else null,
             if (camera) android.Manifest.permission.CAMERA else null,
+            // Only shows the call notification. Calls work without it.
+            if (microphone && Build.VERSION.SDK_INT >= 33) android.Manifest.permission.POST_NOTIFICATIONS else null,
         )
     )
 

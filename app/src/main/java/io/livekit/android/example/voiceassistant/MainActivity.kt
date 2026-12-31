@@ -32,8 +32,9 @@ class MainActivity : ComponentActivity() {
                 Scaffold { innerPadding ->
                     Box(modifier = Modifier.padding(innerPadding)) {
 
-                        // Set up NavHost for the app
-                        NavHost(navController, startDestination = ConnectRoute) {
+                        // Set up NavHost for the app. Starts the call as soon as the app opens.
+                        val callRoute = VoiceAssistantRoute(tokenServerId, hardcodedUrl, hardcodedToken, homepageAgentEndpoint)
+                        NavHost(navController, startDestination = callRoute) {
                             composable<ConnectRoute> {
                                 ConnectScreen(navigateToVoiceAssistant = { voiceAssistantRoute ->
                                     runOnUiThread {
@@ -47,7 +48,12 @@ class MainActivity : ComponentActivity() {
                                 VoiceAssistantScreen(
                                     viewModel = viewModel,
                                     onEndCall = {
-                                        runOnUiThread { navController.navigateUp() }
+                                        runOnUiThread {
+                                            navController.navigate(ConnectRoute) {
+                                                popUpTo<VoiceAssistantRoute> { inclusive = true }
+                                                launchSingleTop = true
+                                            }
+                                        }
                                     }
                                 )
                             }
