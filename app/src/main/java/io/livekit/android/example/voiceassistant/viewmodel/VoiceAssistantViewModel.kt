@@ -5,7 +5,11 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.toRoute
+import io.livekit.android.AudioOptions
+import io.livekit.android.AudioType
 import io.livekit.android.LiveKit
+import io.livekit.android.LiveKitOverrides
+import io.livekit.android.audio.AudioFocusHandler
 import io.livekit.android.example.voiceassistant.screen.VoiceAssistantRoute
 import io.livekit.android.token.TokenSource
 import java.net.URI
@@ -16,7 +20,17 @@ import java.net.URI
  */
 class VoiceAssistantViewModel(application: Application, savedStateHandle: SavedStateHandle) : AndroidViewModel(application) {
 
-    val room = LiveKit.create(application)
+    // Play as media instead of a phone call. Call mode switches Bluetooth earphones to their low-quality
+    // headset profile and records from them, even when a USB microphone is connected.
+    val room = LiveKit.create(
+        application,
+        overrides = LiveKitOverrides(
+            audioOptions = AudioOptions(
+                audioOutputType = AudioType.MediaAudioType(),
+                audioHandler = AudioFocusHandler(application),
+            ),
+        ),
+    )
 
     val tokenSource: TokenSource
 
